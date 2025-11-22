@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Usuarios - Sistema de Consejería{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-people"></i> Gestión de Usuarios</h1>
+        <p class="text-muted">Administrar docentes, estudiantes y usuarios del sistema</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('nuevo_usuario') }}" class="btn btn-success">
+            <i class="bi bi-person-plus"></i> Nuevo Usuario
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-table"></i> Lista de Usuarios
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Correo</th>
+                        <th>Nombre Completo</th>
+                        <th>Rol</th>
+                        <th>Fecha Registro</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td><strong>#{{ usuario.id }}</strong></td>
+                        <td>{{ usuario.username }}</td>
+                        <td>{{ usuario.nombre_completo }}</td>
+                        <td>
+                            {% if usuario.rol == 'admin' %}
+                                <span class="badge bg-danger">Admin</span>
+                            {% elif usuario.rol == 'docente' %}
+                                <span class="badge bg-primary">Docente</span>
+                            {% else %}
+                                <span class="badge bg-info">Estudiante</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ usuario.fecha_registro or 'N/A' }}</small></td>
+                        <td>
+                            {% if usuario.estado == 'activo' %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('editar_usuario', id=usuario.id) }}" 
+                               class="btn btn-sm btn-warning" title="Editar">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            
+                            {% if usuario.id != session.get('user_id') %}
+                            <form method="POST" action="{{ url_for('cambiar_estado_usuario', id=usuario.id) }}" 
+                                  style="display: inline;">
+                                <button type="submit" class="btn btn-sm {% if usuario.estado == 'activo' %}btn-warning{% else %}btn-success{% endif %}" 
+                                        title="{% if usuario.estado == 'activo' %}Desactivar{% else %}Activar{% endif %}">
+                                    <i class="bi bi-power"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p>No hay usuarios registrados</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-people-fill" style="font-size: 2rem; color: #3498db;"></i>
+                <h3 class="mt-2">{{ usuarios|length }}</h3>
+                <p class="text-muted">Total Usuarios</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-person-check-fill" style="font-size: 2rem; color: #27ae60;"></i>
+                <h3 class="mt-2">{{ usuarios|selectattr('estado', 'equalto', 'activo')|list|length }}</h3>
+                <p class="text-muted">Usuarios Activos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-person-badge-fill" style="font-size: 2rem; color: #f39c12;"></i>
+                <h3 class="mt-2">{{ usuarios|selectattr('rol', 'equalto', 'docente')|list|length }}</h3>
+                <p class="text-muted">Docentes</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

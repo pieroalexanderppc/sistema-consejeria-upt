@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Sistema de Consejería{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        <p class="text-muted">Bienvenido/a, {{ session.get('nombre_completo') }}</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <i class="bi bi-list-check" style="font-size: 3rem; color: #3498db;"></i>
+            <div class="stat-number">{{ total_atenciones }}</div>
+            <div class="stat-label">Total Atenciones</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <i class="bi bi-calendar3" style="font-size: 3rem; color: #27ae60;"></i>
+            <div class="stat-number">{{ stats_semestre|length }}</div>
+            <div class="stat-label">Semestres Registrados</div>
+        </div>
+    </div>
+    {% if session.get('rol') == 'admin' %}
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <i class="bi bi-people-fill" style="font-size: 3rem; color: #9b59b6;"></i>
+            <div class="stat-number">{{ total_usuarios }}</div>
+            <div class="stat-label">Total Usuarios</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <i class="bi bi-person-badge-fill" style="font-size: 3rem; color: #e67e22;"></i>
+            <div class="stat-number">{{ total_docentes }}</div>
+            <div class="stat-label">Docentes Activos</div>
+        </div>
+    </div>
+    {% elif session.get('rol') == 'docente' %}
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <i class="bi bi-person-lines-fill" style="font-size: 3rem; color: #3498db;"></i>
+            <div class="stat-number">{{ mis_atenciones }}</div>
+            <div class="stat-label">Mis Atenciones</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <i class="bi bi-tags" style="font-size: 3rem; color: #f39c12;"></i>
+            <div class="stat-number">{{ stats_tema|length }}</div>
+            <div class="stat-label">Temas Disponibles</div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <i class="bi bi-clipboard-check" style="font-size: 3rem; color: #27ae60;"></i>
+            <div class="stat-number">{{ mis_atenciones }}</div>
+            <div class="stat-label">Mis Atenciones</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <i class="bi bi-tags" style="font-size: 3rem; color: #f39c12;"></i>
+            <div class="stat-number">{{ stats_tema|length }}</div>
+            <div class="stat-label">Temas Disponibles</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar3"></i> Atenciones por Semestre
+            </div>
+            <div class="card-body">
+                {% for stat in stats_semestre %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span><strong>{{ stat.semestre }}</strong></span>
+                    <div class="progress flex-grow-1 mx-3" style="height: 25px;">
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             style="width: {{ (stat.total / total_atenciones * 100)|round(1) }}%">
+                            {{ stat.total }}
+                        </div>
+                    </div>
+                    <span class="badge bg-secondary">{{ (stat.total / total_atenciones * 100)|round(1) }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-tags"></i> Atenciones por Tema
+            </div>
+            <div class="card-body">
+                {% for stat in stats_tema %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span><strong>{{ stat.tema }}</strong></span>
+                    <div class="progress flex-grow-1 mx-3" style="height: 25px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {{ (stat.total / total_atenciones * 100)|round(1) }}%">
+                            {{ stat.total }}
+                        </div>
+                    </div>
+                    <span class="badge bg-secondary">{{ (stat.total / total_atenciones * 100)|round(1) }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Últimas Atenciones Registradas
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Estudiante</th>
+                                <th>Tema</th>
+                                <th>Docente</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for atencion in ultimas %}
+                            <tr>
+                                <td><strong>#{{ atencion.id }}</strong></td>
+                                <td>{{ atencion.fecha }}</td>
+                                <td>{{ atencion.apellidos_estudiante }}, {{ atencion.nombres_estudiante }}</td>
+                                <td><span class="badge bg-primary">{{ atencion.tema }}</span></td>
+                                <td>{{ atencion.docente }}</td>
+                                <td>
+                                    <a href="{{ url_for('ver_atencion', id=atencion.id) }}" 
+                                       class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('atenciones') }}" class="btn btn-primary">
+                        <i class="bi bi-list-ul"></i> Ver Todas las Atenciones
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

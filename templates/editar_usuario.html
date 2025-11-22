@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Usuario - Sistema de Consejería{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-pencil-square"></i> Editar Usuario #{{ usuario['id'] }}</h1>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('editar_usuario', id=usuario['id']) }}">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="bi bi-person-badge"></i> Información Personal
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre Completo *</label>
+                        <input type="text" class="form-control" name="nombre_completo" 
+                               value="{{ usuario['nombre_completo'] }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Correo Corporativo</label>
+                        <input type="email" class="form-control" value="{{ usuario['username'] }}" disabled>
+                        <small class="text-muted">El correo no se puede modificar</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="bi bi-shield-lock"></i> Credenciales y Permisos
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nueva Contraseña</label>
+                        <input type="password" class="form-control" name="password" 
+                               placeholder="Dejar en blanco para mantener la actual">
+                        <small class="text-muted">Solo si deseas cambiarla</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Rol *</label>
+                        <select class="form-select" name="rol" required>
+                            <option value="estudiante" {% if usuario['rol'] == 'estudiante' %}selected{% endif %}>Estudiante</option>
+                            <option value="docente" {% if usuario['rol'] == 'docente' %}selected{% endif %}>Docente</option>
+                            <option value="admin" {% if usuario['rol'] == 'admin' %}selected{% endif %}>Administrador</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Estado *</label>
+                        <select class="form-select" name="estado" required>
+                            <option value="activo" {% if usuario['estado'] == 'activo' %}selected{% endif %}>Activo</option>
+                            <option value="inactivo" {% if usuario['estado'] == 'inactivo' %}selected{% endif %}>Inactivo</option>
+                        </select>
+                        <small class="text-muted">Usuarios inactivos no pueden iniciar sesión</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mb-4">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-circle"></i> Actualizar Usuario
+        </button>
+        <a href="{{ url_for('usuarios') }}" class="btn btn-secondary btn-lg">
+            <i class="bi bi-x-circle"></i> Cancelar
+        </a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Atenciones - Sistema de Consejería{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-list-ul"></i> Listado de Atenciones</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('nueva_atencion') }}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Nueva Atención
+        </a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('atenciones') }}" class="row g-3">
+            <div class="col-md-4">
+                <select class="form-select" name="filtro" onchange="this.form.submit()">
+                    <option value="todas" {% if filtro == 'todas' %}selected{% endif %}>
+                        {% if session.get('rol') == 'admin' %}Todas las Atenciones{% else %}Ver Todas{% endif %}
+                    </option>
+                    <option value="mias" {% if filtro == 'mias' %}selected{% endif %}>
+                        {% if session.get('rol') == 'docente' %}Mis Atenciones (como docente)
+                        {% elif session.get('rol') == 'estudiante' %}Mis Atenciones (como estudiante)
+                        {% else %}Filtrar{% endif %}
+                    </option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <input type="text" class="form-control" name="buscar" 
+                       placeholder="Buscar por código o nombre del estudiante..."
+                       value="{{ buscar }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-table"></i> Total: {{ atenciones|length }} atención(es)
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha/Hora</th>
+                        <th>Semestre</th>
+                        <th>Código</th>
+                        <th>Estudiante</th>
+                        <th>Tema</th>
+                        <th>Docente</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for atencion in atenciones %}
+                    <tr>
+                        <td><strong>#{{ atencion.id }}</strong></td>
+                        <td>
+                            {{ atencion.fecha }}<br>
+                            <small class="text-muted">{{ atencion.hora }}</small>
+                        </td>
+                        <td><span class="badge bg-info">{{ atencion.semestre }}</span></td>
+                        <td><strong>{{ atencion.codigo_estudiante }}</strong></td>
+                        <td>{{ atencion.apellidos_estudiante }}, {{ atencion.nombres_estudiante }}</td>
+                        <td><span class="badge bg-primary">{{ atencion.tema }}</span></td>
+                        <td><small>{{ atencion.docente }}</small></td>
+                        <td>
+                            <a href="{{ url_for('ver_atencion', id=atencion.id) }}" 
+                               class="btn btn-sm btn-info" title="Ver detalle">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% if session.get('rol') == 'admin' or 
+                                  (session.get('rol') == 'docente' and atencion.docente == session.get('nombre_completo')) or
+                                  (session.get('rol') == 'estudiante' and (atencion.apellidos_estudiante + ', ' + atencion.nombres_estudiante) == session.get('nombre_completo')) %}
+                            <a href="{{ url_for('editar_atencion', id=atencion.id) }}" 
+                               class="btn btn-sm btn-warning" title="Editar">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            {% endif %}
+                            {% if session.get('rol') in ['docente', 'admin'] and (session.get('rol') == 'admin' or atencion.docente == session.get('nombre_completo')) %}
+                            <form method="POST" action="{{ url_for('eliminar_atencion', id=atencion.id) }}" 
+                                  style="display: inline;" 
+                                  onsubmit="return confirm('¿Estás seguro de eliminar esta atención?');">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p>No se encontraron atenciones</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

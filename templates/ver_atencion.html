@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Atención - Sistema de Consejería{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-file-text"></i> Detalle de Atención #{{ atencion.id }}</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        {% if session.get('rol') == 'admin' or 
+              (session.get('rol') == 'docente' and atencion.docente == session.get('nombre_completo')) or
+              (session.get('rol') == 'estudiante' and (atencion.apellidos_estudiante + ', ' + atencion.nombres_estudiante) == session.get('nombre_completo')) %}
+        <a href="{{ url_for('editar_atencion', id=atencion.id) }}" class="btn btn-warning">
+            <i class="bi bi-pencil-square"></i> Editar
+        </a>
+        {% endif %}
+        <a href="{{ url_for('atenciones') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-calendar3"></i> Datos de la Atención
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">Semestre:</th>
+                        <td><span class="badge bg-info">{{ atencion.semestre }}</span></td>
+                    </tr>
+                    <tr>
+                        <th>Fecha:</th>
+                        <td>{{ atencion.fecha }}</td>
+                    </tr>
+                    <tr>
+                        <th>Hora:</th>
+                        <td>{{ atencion.hora }}</td>
+                    </tr>
+                    <tr>
+                        <th>Tema:</th>
+                        <td><span class="badge bg-primary">{{ atencion.tema }}</span></td>
+                    </tr>
+                    <tr>
+                        <th>Docente:</th>
+                        <td>{{ atencion.docente }}</td>
+                    </tr>
+                    <tr>
+                        <th>Registrado:</th>
+                        <td><small class="text-muted">{{ atencion.fecha_registro }}</small></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-person"></i> Datos del Estudiante
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">Código:</th>
+                        <td><strong>{{ atencion.codigo_estudiante }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Apellidos:</th>
+                        <td>{{ atencion.apellidos_estudiante }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nombres:</th>
+                        <td>{{ atencion.nombres_estudiante }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-chat-left-text"></i> Consulta del Estudiante
+            </div>
+            <div class="card-body">
+                <p style="white-space: pre-wrap;">{{ atencion.consulta }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-pencil-square"></i> Atención Brindada
+            </div>
+            <div class="card-body">
+                <p style="white-space: pre-wrap;">{{ atencion.atencion }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if atencion.evidencia %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-paperclip"></i> Evidencia
+            </div>
+            <div class="card-body">
+                <p>{{ atencion.evidencia }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="text-center mb-4">
+    <a href="{{ url_for('atenciones') }}" class="btn btn-primary">
+        <i class="bi bi-arrow-left"></i> Volver al Listado
+    </a>
+    {% if session.get('rol') == 'admin' or 
+          (session.get('rol') == 'docente' and atencion.docente == session.get('nombre_completo')) or
+          (session.get('rol') == 'estudiante' and (atencion.apellidos_estudiante + ', ' + atencion.nombres_estudiante) == session.get('nombre_completo')) %}
+    <a href="{{ url_for('editar_atencion', id=atencion.id) }}" class="btn btn-warning">
+        <i class="bi bi-pencil-square"></i> Editar Atención
+    </a>
+    {% endif %}
+    {% if session.get('rol') in ['docente', 'admin'] and (session.get('rol') == 'admin' or atencion.docente == session.get('nombre_completo')) %}
+    <form method="POST" action="{{ url_for('eliminar_atencion', id=atencion.id) }}" 
+          style="display: inline;" 
+          onsubmit="return confirm('¿Estás seguro de eliminar esta atención?');">
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Eliminar Atención
+        </button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

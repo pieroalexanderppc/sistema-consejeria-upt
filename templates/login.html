@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Sistema de Consejería{% endblock %}
+
+{% block extra_css %}
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        overflow: auto;
+    }
+    
+    .login-wrapper {
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        padding-top: 100px; /* Espacio para las alertas flotantes */
+    }
+    
+    /* Alertas flotantes específicas para login */
+    body .container .alert {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translate(-50%, -20px);
+        }
+        to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    }
+    
+    .login-container {
+        max-width: 500px;
+        width: 100%;
+    }
+    
+    .login-card {
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    .login-logo {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .login-logo i {
+        font-size: 4rem;
+        color: #3498db;
+    }
+    
+    .login-logo h1 {
+        color: #2c3e50;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+    
+    .credentials-box {
+        background: #e8f4fd;
+        border-left: 4px solid #3498db;
+        padding: 20px;
+        margin-bottom: 25px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+    
+    .credentials-box strong {
+        color: #2c3e50;
+        display: block;
+        margin-bottom: 10px;
+    }
+    
+    .credentials-box small {
+        display: block;
+        line-height: 1.8;
+    }
+    
+    .credentials-box code {
+        background: white;
+        padding: 2px 6px;
+        border-radius: 3px;
+        color: #e74c3c;
+        font-weight: bold;
+    }
+    
+    .form-control:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="bi bi-book-fill"></i>
+                <h1>Sistema de Consejería</h1>
+                <p class="text-muted">Universidad Privada de Tacna</p>
+            </div>
+            
+            <div class="credentials-box">
+                <strong><i class="bi bi-info-circle"></i> Credenciales de acceso:</strong>
+                <small>
+                    <strong>Admin:</strong> <code>admin@upt.pe</code> / contraseña: <code>admin</code><br>
+                    <strong>Docente:</strong> <code>docente@upt.pe</code> / contraseña: <code>123</code><br>
+                    <strong>Estudiante:</strong> <code>2021001234@virtual.upt.pe</code> / contraseña: <code>123</code>
+                </small>
+            </div>
+            
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="mb-3">
+                    <label for="username" class="form-label">
+                        <i class="bi bi-envelope"></i> Correo Corporativo
+                    </label>
+                    <input type="email" class="form-control form-control-lg" id="username" name="username" 
+                           placeholder="ejemplo@upt.pe o ejemplo@virtual.upt.pe" required autofocus>
+                    <small class="text-muted">Debe ser correo @upt.pe o @virtual.upt.pe</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="password" class="form-label">
+                        <i class="bi bi-lock"></i> Contraseña
+                    </label>
+                    <input type="password" class="form-control form-control-lg" id="password" name="password" 
+                           placeholder="Ingresa tu contraseña" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                </button>
+            </form>
+            
+            <div class="text-center mt-4">
+                <p class="text-muted mb-2">¿No tienes cuenta?</p>
+                <a href="{{ url_for('registro') }}" class="btn btn-success btn-lg w-100">
+                    <i class="bi bi-person-plus"></i> Registrarse como Estudiante
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-cerrar alertas después de 5 segundos
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+    });
+</script>
+{% endblock %}

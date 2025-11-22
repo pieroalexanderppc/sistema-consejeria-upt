@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Atención - Sistema de Consejería{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-plus-circle"></i> Registrar Nueva Atención</h1>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('nueva_atencion') }}">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="bi bi-calendar3"></i> Datos de la Atención
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Semestre *</label>
+                        <select class="form-select" name="semestre" required>
+                            <option value="">Seleccionar...</option>
+                            {% for sem in semestres %}
+                            <option value="{{ sem }}" {% if sem == '2025-II' %}selected{% endif %}>{{ sem }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Docente Responsable *</label>
+                        <select class="form-select" name="docente" required>
+                            <option value="">Seleccionar...</option>
+                            {% for doc in docentes %}
+                            <option value="{{ doc['nombre_completo'] }}">{{ doc['nombre_completo'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Fecha *</label>
+                        <input type="date" class="form-control" name="fecha" 
+                               value="{{ fecha_actual }}" readonly required>
+                        <small class="text-muted">Fecha automática del sistema</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Hora *</label>
+                        <input type="time" class="form-control" name="hora" 
+                               value="{{ hora_actual }}" readonly required>
+                        <small class="text-muted">Hora automática del sistema</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Tema de Consejería *</label>
+                        <select class="form-select" name="tema" required>
+                            <option value="">Seleccionar...</option>
+                            {% for tema in temas %}
+                            <option value="{{ tema }}">{{ tema }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="bi bi-person"></i> Datos del Estudiante
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Código del Estudiante *</label>
+                        <input type="text" class="form-control" name="codigo_estudiante" 
+                               placeholder="Ej: 2021001234" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Apellidos *</label>
+                        <input type="text" class="form-control" name="apellidos_estudiante" 
+                               placeholder="Apellidos completos" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Nombres *</label>
+                        <input type="text" class="form-control" name="nombres_estudiante" 
+                               placeholder="Nombres completos" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="bi bi-chat-left-text"></i> Descripción
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Consulta del Estudiante *</label>
+                        <textarea class="form-control" name="consulta" rows="4" 
+                                  placeholder="Describe la consulta o motivo de la atención..." required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Atención Brindada *</label>
+                        <textarea class="form-control" name="atencion" rows="4" 
+                                  placeholder="Describe la atención, orientación o solución proporcionada..." required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Evidencia (opcional)</label>
+                        <input type="text" class="form-control" name="evidencia" 
+                               placeholder="Ej: Documento PDF compartido, correo enviado, etc.">
+                        <small class="text-muted">Opcional: Indica si hay algún documento o evidencia relacionada</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mb-4">
+        <button type="submit" class="btn btn-success btn-lg">
+            <i class="bi bi-check-circle"></i> Guardar Atención
+        </button>
+        <a href="{{ url_for('atenciones') }}" class="btn btn-secondary btn-lg">
+            <i class="bi bi-x-circle"></i> Cancelar
+        </a>
+    </div>
+</form>
+{% endblock %}

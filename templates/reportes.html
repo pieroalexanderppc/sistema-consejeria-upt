@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes - Sistema de Consejería{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-bar-chart"></i> Reportes y Estadísticas</h1>
+        <p class="text-muted">Total de atenciones registradas: <strong>{{ total_atenciones }}</strong></p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-calendar3"></i> Atenciones por Semestre
+            </div>
+            <div class="card-body">
+                {% for stat in stats_semestre %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong>{{ stat.semestre }}</strong>
+                        <span class="badge bg-info">{{ stat.total }}</span>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             style="width: {{ (stat.total / total_atenciones * 100)|round(1) }}%">
+                            {{ (stat.total / total_atenciones * 100)|round(1) }}%
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-person-check"></i> Atenciones por Docente
+            </div>
+            <div class="card-body">
+                {% for stat in stats_docente %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong style="font-size: 0.85rem;">{{ stat.docente[:30] }}...</strong>
+                        <span class="badge bg-success">{{ stat.total }}</span>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {{ (stat.total / total_atenciones * 100)|round(1) }}%">
+                            {{ (stat.total / total_atenciones * 100)|round(1) }}%
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-tags"></i> Atenciones por Tema
+            </div>
+            <div class="card-body">
+                {% for stat in stats_tema %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong>{{ stat.tema }}</strong>
+                        <span class="badge bg-warning text-dark">{{ stat.total }}</span>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-warning" role="progressbar" 
+                             style="width: {{ (stat.total / total_atenciones * 100)|round(1) }}%">
+                            {{ (stat.total / total_atenciones * 100)|round(1) }}%
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-table"></i> Resumen Detallado
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-primary">{{ stats_semestre|length }}</h3>
+                        <p class="text-muted">Semestres Activos</p>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-success">{{ stats_docente|length }}</h3>
+                        <p class="text-muted">Docentes Participantes</p>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-warning">{{ stats_tema|length }}</h3>
+                        <p class="text-muted">Temas de Consejería</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

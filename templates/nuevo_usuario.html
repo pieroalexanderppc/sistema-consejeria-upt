@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Usuario - Sistema de Consejería{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-person-plus"></i> Registrar Nuevo Usuario</h1>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('nuevo_usuario') }}">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="bi bi-person-badge"></i> Información Personal
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre Completo *</label>
+                        <input type="text" class="form-control" name="nombre_completo" 
+                               placeholder="Ej: Dr. Juan Pérez García" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Correo Corporativo *</label>
+                        <input type="email" class="form-control" name="username" 
+                               placeholder="usuario@upt.pe o usuario@virtual.upt.pe" required>
+                        <small class="text-muted">Debe ser @upt.pe o @virtual.upt.pe</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="bi bi-shield-lock"></i> Credenciales y Permisos
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña *</label>
+                        <input type="password" class="form-control" name="password" 
+                               placeholder="Contraseña del usuario" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Rol *</label>
+                        <select class="form-select" name="rol" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="estudiante">Estudiante</option>
+                            <option value="docente">Docente</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                        <small class="text-muted">
+                            <strong>Estudiante:</strong> Crear/Editar atenciones<br>
+                            <strong>Docente:</strong> Crear/Editar/Eliminar atenciones<br>
+                            <strong>Admin:</strong> Gestión completa + usuarios
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mb-4">
+        <button type="submit" class="btn btn-success btn-lg">
+            <i class="bi bi-check-circle"></i> Crear Usuario
+        </button>
+        <a href="{{ url_for('usuarios') }}" class="btn btn-secondary btn-lg">
+            <i class="bi bi-x-circle"></i> Cancelar
+        </a>
+    </div>
+</form>
+{% endblock %}
